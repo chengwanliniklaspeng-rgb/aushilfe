@@ -145,6 +145,70 @@
       font-variant-numeric: tabular-nums;
     }
 
+    /* Email row */
+    .email-bar {
+      margin-top: 12px;
+      padding: 10px 12px;
+      background: #fafafa;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .email-info {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .email-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      line-height: 1.2;
+    }
+
+    .email-link {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      text-decoration: none;
+      overflow-wrap: anywhere;
+    }
+
+    .email-link:hover {
+      text-decoration: underline;
+    }
+
+    .copy-btn {
+      flex-shrink: 0;
+      border: 1px solid #cccccc;
+      background: #ffffff;
+      color: #111111;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .copy-btn:active {
+      opacity: 0.8;
+    }
+
+    .copy-btn.copied {
+      background: #111111;
+      color: #ffffff;
+      border-color: #111111;
+    }
+
     /* Section titles */
     .section-title {
       font-size: 13px;
@@ -350,6 +414,19 @@
         </a>
       </div>
       <div class="phone-sub">Tel. &amp; WhatsApp: 01525 749 3080</div>
+
+      <div class="email-bar">
+        <div class="email-info">
+          <span class="email-label">E-Mail (antippen zum Schreiben)</span>
+          <a class="email-link"
+             href="mailto:chengwanli.niklas.peng@gmail.com?subject=Anfrage%20Aushilfe">
+            chengwanli.niklas.peng@gmail.com
+          </a>
+        </div>
+        <button class="copy-btn" id="copy-email-btn" type="button" data-email="chengwanli.niklas.peng@gmail.com">
+          Kopieren
+        </button>
+      </div>
     </section>
 
     <!-- Live Schedule / Calendar -->
@@ -460,6 +537,43 @@
     });
 
     renderCalendar("WEEK");
+
+    // One-tap copy email with fallback for in-app browsers
+    const copyBtn = document.getElementById("copy-email-btn");
+    if (copyBtn) {
+      copyBtn.addEventListener("click", function () {
+        const email = copyBtn.dataset.email;
+        function markCopied() {
+          copyBtn.textContent = "✓ Kopiert";
+          copyBtn.classList.add("copied");
+          setTimeout(function () {
+            copyBtn.textContent = "Kopieren";
+            copyBtn.classList.remove("copied");
+          }, 2000);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(email).then(markCopied).catch(function () {
+            fallbackCopy(email);
+            markCopied();
+          });
+        } else {
+          fallbackCopy(email);
+          markCopied();
+        }
+      });
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try { document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta);
+    }
   </script>
 </body>
 </html>
